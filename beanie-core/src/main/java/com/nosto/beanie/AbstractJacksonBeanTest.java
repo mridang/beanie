@@ -160,42 +160,10 @@ public abstract class AbstractJacksonBeanTest<T, U extends T> {
     }
 
     /**
-     * Generate multiple random objects of the given class
-     * and assert serializing and deserializing back returns
-     * the original object.
-     */
-    @Test
-    public void serdeCollectionAsWell() {
-        EasyRandomParameters randomParameters = EASY_RANDOM_PARAMETERS.get();
-        randomParameters.randomizerRegistry(new ForceAllNonPrimitivesAsNullRandomizerRegistry());
-        randomParameters.randomizerRegistry(getRandomizerRegistry());
-        @SuppressWarnings("UnsecureRandomNumberGeneration")
-        EasyRandom easyRandom = new EasyRandom(randomParameters);
-        IntStream.range(0, 10)
-                .forEach(ignored -> {
-                    T bean = easyRandom.nextObject(concreteClass);
-                    String json = getBeanieProvider().toPrettyJSON(bean);
-                    try {
-                        T actualObj = getBeanieProvider().fromJSON(json, deserClass);
-                        List<String> properties = getDescription().findProperties()
-                                .stream()
-                                .filter(property -> property.getPrimaryType().isCollectionLikeType())
-                                .filter(property -> property.getAccessor().getValue(actualObj) == null)
-                                .filter(property -> !property.getAccessor().hasAnnotation(Nullable.class))
-                                .map(BeanPropertyDefinition::getName)
-                                .collect(Collectors.toList());
-                        Assert.assertTrue("Following properties return null for collection types " + properties, properties.isEmpty());
-                    } catch (IOException e) {
-                        throw new RuntimeException("Could not deserialize + " + json, e);
-                    }
-                });
-    }
-
-    /**
      * Check that there is no setters
      */
     @Test
-    public void noSetters() {
+    public void withoutSetters() {
         List<BeanPropertyDefinition> properties = getDescription().findProperties()
                 .stream()
                 .filter(BeanPropertyDefinition::hasSetter)

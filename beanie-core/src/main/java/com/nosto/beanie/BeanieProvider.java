@@ -22,7 +22,7 @@ public interface BeanieProvider {
 
     ObjectMapper getMapper();
 
-    default String toPrettyJSON(@Nullable Object out) {
+    default String toPrettyJSON(@Nullable String out) {
         try {
             return getMapper().writerWithDefaultPrettyPrinter().writeValueAsString(out);
         } catch (IOException e) {
@@ -30,15 +30,4 @@ public interface BeanieProvider {
         }
     }
 
-    default <T> T fromJSON(String json, Class<T> type) throws IOException {
-        return getMapper().readValue(json, type);
-    }
-
-    @SuppressWarnings({"unused"})
-    default BeanDescription getBeanDescription(Class<?> clazz) {
-        JavaType javaType = getMapper()
-                .getTypeFactory()
-                .constructType(clazz);
-        return getMapper().getSerializationConfig().introspect(javaType);
-    }
 }

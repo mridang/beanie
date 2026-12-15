@@ -52,7 +52,7 @@ public abstract class JacksonBeanTest extends AbstractJacksonBeanTest<JacksonBea
     }
 
     @Parameterized.Parameters(name = "{1}")
-    public static Collection<Object[]> data() {
+    public static java.util.List<Object[]> data() {
         Set<Class<? extends JacksonBean>> jacksonBeans = CLASSES.getSubTypesOf(JacksonBean.class)
                 .stream()
                 .filter(c -> !Modifier.isAbstract(c.getModifiers()))
